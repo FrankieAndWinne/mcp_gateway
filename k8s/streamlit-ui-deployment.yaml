@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streamlit-jira-chat-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: streamlit-jira-chat-ui
+  template:
+    metadata:
+      labels:
+        app: streamlit-jira-chat-ui
+    spec:
+      containers:
+        - name: streamlit-ui
+          image: your-registry/streamlit-jira-chat-ui:1.0.0
+          ports:
+            - containerPort: 8501
+          env:
+            - name: GATEWAY_BASE_URL
+              value: "http://enterprise-tool-gateway:8080"
+            - name: ALLOWED_GROUPS
+              value: "jira-chat-users,dept-engineering"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: streamlit-jira-chat-ui
+spec:
+  selector:
+    app: streamlit-jira-chat-ui
+  ports:
+    - port: 8501
+      targetPort: 8501

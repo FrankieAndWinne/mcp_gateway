@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-tool-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: enterprise-tool-gateway
+  template:
+    metadata:
+      labels:
+        app: enterprise-tool-gateway
+    spec:
+      containers:
+        - name: gateway
+          image: your-registry/enterprise-tool-gateway:1.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SERVER_PORT
+              value: "8080"
+            - name: JIRA_BASE_URL
+              value: "https://jira.com/api/v2"
+            - name: JIRA_ALLOWED_PROJECTS
+              value: "HKMA,ASIC,MAS"
+            - name: JIRA_DEFAULT_MAX_RESULTS
+              value: "20"
+            - name: SECURITY_ALLOWED_GROUPS
+              value: "jira-chat-users,dept-engineering"
+            - name: JIRA_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: enterprise-tool-gateway-secret
+                  key: jira-username
+            - name: JIRA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: enterprise-tool-gateway-secret
+                  key: jira-password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: enterprise-tool-gateway
+spec:
+  selector:
+    app: enterprise-tool-gateway
+  ports:
+    - port: 8080
+      targetPort: 8080
